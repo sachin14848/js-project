@@ -1,97 +1,70 @@
 const db = require("../utils/db-connection");
+const userModel = require("../models/user-model");
 const { sendErrorResponse, sendSuccessResponse } = require("../utils/response");
 
 const createUser = async (req, res) => {
-  const { name, email } = req.body;
   // Here you would typically call a service to handle the user creation logic
-  const insertQuery = "INSERT INTO users (name, email) VALUE (?, ?)";
-  db.execute(insertQuery, [name, email], (err, result) => {
-    if (err) {
-      console.error("Insertion failed:", err);
-
-      return sendErrorResponse(res, {
-        message: err.message,
-        statusCode: 500,
-      });
-    }
-    console.log("value has been inserted!");
-    return sendSuccessResponse(res);
-  });
+  try {
+    const { name, email, age } = req.body;
+    const newUser = await userModel.create({ name, email, age });
+    return sendSuccessResponse(res, newUser);
+  } catch (error) {
+    return sendErrorResponse(res, { message: error.message });
+  }
 };
 
-const updateUser = (req, res) => {
+const updateUser = async (req, res) => {
   const userId = req.params.userId;
-  const { name, email } = req.body;
-  const insertQuery = "UPDATE users SET name = ?, email = ? where id = ?";
-  db.execute(insertQuery, [name, email, userId], (err, result) => {
-    if (err) {
-      console.error("Insertion failed:", err);
-
-      return sendErrorResponse(res, {
-        message: err.message,
-        statusCode: 500,
-      });
+  try {
+    const { name, email } = req.body;
+    const user = await userModel.findByPk(userId);
+    if (!user) {
+      return sendErrorResponse(res, { message: "User not found", statusCode: 404 });
     }
-    console.log("value has been inserted!");
-    return sendSuccessResponse(res);
-  });
+    const existingUser = await userModel.findOne({ where: { email } });
+    if (existingUser && existingUser.id !== userId) {
+      return sendErrorResponse(res, { message: "Email already exists", statusCode: 409 });
+    }
+    const updatedUser = await userModel.update({ name, email }, { where: { id: userId } });
+    if (updatedUser[0] === 0) {
+      return sendErrorResponse(res, { message: "User not found", statusCode: 404 });
+    }
+    return sendSuccessResponse(res, { message: "User updated successfully" });
+  } catch (error) {
+    return sendErrorResponse(res, { message: error.message });
+  }
 };
 
-const deleteUser = (req, res) => {
+const deleteUser = async (req, res) => {
   const userId = req.params.userId;
-  const getUserQuery = "DELETE FROM users WHERE id = ?";
-  db.execute(getUserQuery, [userId], (err, result) => {
-    if (err) {
-      console.error("Insertion failed:", err);
-
-      return sendErrorResponse(res, {
-        message: err.message,
-        statusCode: 500,
-      });
-    }
-    console.log("Users :", result);
-    return sendSuccessResponse(res, result);
-  });
+  try {
+    await userModel.delete({ id: userId });
+    return sendSuccessResponse(res, { message: "User deleted successfully" });
+  } catch (error) {
+    return sendErrorResponse(res, { message: error.message });
+  }
 };
 
-const getAllUsers = (_, res) => {
-  const getQuery = "SELECT id, name, email from users";
-  db.execute(getQuery, (err, result) => {
-    if (err) {
-      console.error("Insertion failed:", err);
-
-      return sendErrorResponse(res, {
-        message: err.message,
-        statusCode: 500,
-      });
-    }
-   
-    console.log("Users :", result);
-    return sendSuccessResponse(res, result);
-  });
+const getAllUsers = async (_, res) => {
+  try {
+    const users = await userModel.findAll();
+    return sendSuccessResponse(res, users);
+  } catch (error) {
+    return sendErrorResponse(res, { message: error.message });
+  }
 };
 
-const getUserByUserId = (req, res) => {
+const getUserByUserId = async (req, res) => {
   const userId = req.params.userId;
-  const getUserQuery = "SELECT * FROM users WHERE id = ?";
-  db.execute(getUserQuery, [userId], (err, result) => {
-    if (err) {
-      console.error("Insertion failed:", err);
-
-      return sendErrorResponse(res, {
-        message: err.message,
-        statusCode: 500,
-      });
+  try {
+    const user = await userModel.findByPk(userId);
+    if (!user) {
+      return sendErrorResponse(res, { message: "User not found", statusCode: 404 });
     }
-     if(result.length === 0){
-        return sendErrorResponse(res, {
-        message: 'User not found',
-        statusCode: 404,
-      });
-    }
-    console.log("Users :", result);
-    return sendSuccessResponse(res, result);
-  });
+    return sendSuccessResponse(res, user);
+  } catch (error) {
+    return sendErrorResponse(res, { message: error.message });
+  }
 };
 
 module.exports = {
