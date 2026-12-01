@@ -22,3 +22,5 @@ const Student = sequelize.define('student', {
         allowNull: false
     }
 })
+
+module.exports = Student;

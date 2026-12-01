@@ -1,7 +1,8 @@
 const { checkByEmail, insertUser,getAllUsers, getUserById, deleteUserById, updateUser } = require("../services/student-services");
 const createStudent = (req, res) => {
   const { name, email, age } = req.body;
-  return checkByEmail(res, email, () => insertUser(res, name, email, age));
+  // return checkByEmail(res, email, () => insertUser(res, name, email, age));
+  return insertUser(res, name, email, age);
 };
 
 const getStudents = (req, res) => {
