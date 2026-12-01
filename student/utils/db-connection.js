@@ -1,26 +1,37 @@
-const mysql = require("mysql2");
+const { Sequelize } = require("sequelize");
 
-const connection = mysql.createConnection({
+const sequelize = new Sequelize("testdb", "root", "root123", {
   host: "localhost",
-  port: 3306,
-  user: "root",
-  password: "root123",
-  database: "testdb",
+  dialect: "mysql",
 });
 
-connection.connect((err) => {
-  if (err) {
-    console.error("Error Connection Database MYSQL :", err);
-  }
-//   const studentCreateTableQuery = `CREATE TABLE students(
-//         id INT AUTO_INCREMENT PRIMARY KEY, 
-//         name VARCHAR(75) NOT NULL, 
-//         email VARCHAR(100) UNIQUE, 
-//         age INT
-//   )`;
-//   connection.execute(studentCreateTableQuery);
-  console.log("Connection has been created!");
-});
+sequelize
+  .authenticate()
+  .then(() => {
+    console.log("Connection has been established successfully.");
+  })
+  .catch((err) => {
+    console.error("Unable to connect to the database:", err);
+  });
 
+module.exports = sequelize;
 
-module.exports = connection;
+// const mysql = require("mysql2");
+
+// const connection = mysql.createConnection({
+//   host: "localhost",
+//   port: 3306,
+//   user: "root",
+//   password: "root123",
+//   database: "testdb",
+// });
+
+// connection.connect((err) => {
+//   if (err) {
+//     console.error("Error Connection Database MYSQL :", err);
+//   }
+
+//   console.log("Connection has been created!");
+// });
+
+// module.exports = connection;
