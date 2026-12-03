@@ -5,6 +5,10 @@ const { sendErrorResponse, sendSuccessResponse } = require("../utils/response");
 const createUser = async (req, res) => {
   // Here you would typically call a service to handle the user creation logic
   try {
+    const existingUser = await userModel.findOne({ where: { email: req.body.email } });
+    if (existingUser) {
+      return sendErrorResponse(res, { message: "Email already exists", statusCode: 409 });
+    }
     const { name, email, age } = req.body;
     const newUser = await userModel.create({ name, email, age });
     return sendSuccessResponse(res, newUser);

@@ -1,5 +1,4 @@
 const express = require("express");
-const mysql = require("mysql2");
 const {
   BookingRoutes,
   BusRoutes,
@@ -7,6 +6,7 @@ const {
   userRoutes,
 } = require("./routes");
 const db = require("./utils/db-connection");
+require('./models')
 
 const app = express();
 
