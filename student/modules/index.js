@@ -1,6 +1,7 @@
 const departmantModel = require("./department");
-const studentModel = require("./student");
+const studentModel = require("./students");
 const identityCardModel = require("./identity-card");
+const courseModel = require("./courses");
 
 
 // one-to-one relationship between Student and IdentityCard
@@ -23,8 +24,23 @@ departmantModel.hasMany(studentModel, {
   as: "students",
 });
 
+// many-to-many relationship between Student and Course
+studentModel.belongsToMany(courseModel, {
+  through: "StudentCourses",
+  foreignKey: "studentId",
+  otherKey: "courseId",
+  as: "courses",
+});
+courseModel.belongsToMany(studentModel, {
+  through: "StudentCourses",
+  foreignKey: "courseId",
+  otherKey: "studentId",
+  as: "students",
+});
+
 module.exports = {
   departmantModel,
   studentModel,
   identityCardModel,
+  courseModel,
 };
