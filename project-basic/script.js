@@ -1,4 +1,5 @@
 const ul = document.querySelector('ul');
+const url = 'http://localhost:4000/api/expense'
 
 const STORE_KEY = 'expenseData';
 
