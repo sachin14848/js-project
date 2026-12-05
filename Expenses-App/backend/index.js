@@ -3,14 +3,16 @@ const cors = require("cors");
 const morgan = require("morgan");
 const db = require("./utils/db-connection");
 const signupRouter = require('./routes/signup-routers');
+const loginRouter = require('./routes/login-router');
 
 const app = express();
 app.use(express.json())
 app.use(cors());
 app.use(morgan());
 app.use('/api/sign-up', signupRouter)
+app.use('/api/login', loginRouter)
 
-db.sync({ force: true })
+db.sync({ force: false })
   .then(() => {
     app.listen(4000, () => {
       console.log("Server is running on http://localhost:4000");

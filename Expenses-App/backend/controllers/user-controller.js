@@ -9,7 +9,7 @@ const createUser = async (req, res) => {
       where: { email: user.email },
     });
     if (existByEmail) {
-      return sendErrorResponse(res, { message: "Email already exit" }, 400);
+      return sendErrorResponse(res, { message: "Email already exit" }, 409);
     }
     const newUser = await UserModel.create(user);
     return sendSuccessResponse(res, { id: newUser.id }, "Signup successful!");
@@ -18,6 +18,24 @@ const createUser = async (req, res) => {
   }
 };
 
+const loginUser = async (req, res) => {
+  try {
+    const data = req.body;
+    const user = await UserModel.findOne({ where: { email: data.email } });
+    console.log(user)
+    if (!user) {
+      return sendErrorResponse(res, { message: "User not found" }, 404);
+    }
+    if(user.password !== data.password){
+      return sendErrorResponse(res, {message: "username and password not match"}, 400);
+    }
+    sendSuccessResponse(res, {}, 'Login success');
+  } catch (error) {
+    return sendErrorResponse(res, error, 500);
+  }
+};
+
 module.exports = {
   createUser,
+  loginUser
 };
