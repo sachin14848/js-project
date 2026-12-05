@@ -1,7 +1,7 @@
-const url = "http://localhost:4000/api/user/sign-up";
+const url = "http://localhost:4000/api/sign-up";
 
 function handleSignup(event) {
-  event.defaultPrevent();
+  event.preventDefault();
   const formData = new FormData(event.target);
   const data = Object.fromEntries(formData);
   try {

@@ -1,0 +1,21 @@
+const express = require("express");
+const cors = require("cors");
+const morgan = require("morgan");
+const db = require("./utils/db-connection");
+const signupRouter = require('./routes/signup-routers');
+
+const app = express();
+app.use(express.json())
+app.use(cors());
+app.use(morgan());
+app.use('/api/sign-up', signupRouter)
+
+db.sync({ force: true })
+  .then(() => {
+    app.listen(4000, () => {
+      console.log("Server is running on http://localhost:4000");
+    });
+  })
+  .catch((err) => {
+    console.log("Error connecting database ", err);
+  });
