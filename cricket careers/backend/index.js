@@ -1,5 +1,7 @@
 const express = require("express");
 const db = require("./utils/db-connection");
+const morgan = require('morgan');
+const helmet = require('helmet');
 
 const app = express();
 const playerInfoRouter = require("./routers/player-info-routers");
@@ -8,6 +10,8 @@ const cors = require("cors");
 
 app.use(express.json());
 app.use(cors())
+app.use(morgan('dev'));
+app.use(helmet());
 app.use("/api/players", playerInfoRouter);
 
 
