@@ -11,12 +11,13 @@ const sendSuccessResponse = (
   });
 };
 
-const sendErrorResponse = (res, message, statusCode = 500) => {
+const sendErrorResponse = (res, error, statusCode = 500) => {
   res.status(statusCode).json({
     success: false,
-    message,
+    message: error.message || "An error occurred",
+    error,
   });
-};
+}
 
 module.exports = {
   sendErrorResponse,
