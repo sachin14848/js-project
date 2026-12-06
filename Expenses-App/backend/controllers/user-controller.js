@@ -23,12 +23,15 @@ const createUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const data = req.body;
-    const user = await UserModel.findOne({ where: { email: data.email } });
+    const user = await UserModel.findOne(
+    
+      { where: { email: data.email } },
+    );
     console.log(user);
     if (!user) {
       return sendErrorResponse(res, { message: "User not found" }, 404);
     }
-    const isPasswordMatch = await comparePassword(data.password, user.password,);
+    const isPasswordMatch = await comparePassword(data.password, user.password);
     if (!isPasswordMatch) {
       return sendErrorResponse(
         res,
