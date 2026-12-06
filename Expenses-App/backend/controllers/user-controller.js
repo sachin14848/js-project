@@ -39,7 +39,7 @@ const loginUser = async (req, res) => {
         400,
       );
     }
-    sendSuccessResponse(res, {}, "Login success");
+    sendSuccessResponse(res, {id: user.id}, "Login success");
   } catch (error) {
     return sendErrorResponse(res, error, 500);
   }

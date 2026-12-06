@@ -9,7 +9,7 @@ async function handleSignup(event) {
     console.log(res.data);
     alert(res.data.message || "signup successfully!");
     event.target.reset();
-    window.location.pathname = '/Expenses-App/frontend/login/index.html'
+    window.location.pathname = "/Expenses-App/frontend/login/index.html";
   } catch (error) {
     console.log("Error : ", error.response);
     alert(error.response.data.message || "Error");
@@ -24,8 +24,71 @@ async function handleLogin(event) {
     const res = await axios.post(`${url}/login`, data);
     alert(res.data.message || "Login Success");
     event.target.reset();
-    window.location.pathname = '/Expenses-App/frontend/index.html'
+    localStorage.setItem("userId", res.data.data.id);
+    localStorage.setItem("login", "true");
+    window.location.pathname = "/Expenses-App/frontend/index.html";
   } catch (err) {
     alert(err?.response.data.message || "Error Login");
   }
 }
+
+async function handleExpenseCreation(event) {
+  event.preventDefault();
+  const formData = new FormData(event.target);
+  const payload = Object.fromEntries(formData);
+  try {
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+      alert("You are not loggedIn. try to login first.");
+      window.location.pathname = "/Expenses-App/frontend/login/index.html";
+      return;
+    }
+    const res = await axios.post(`${url}/expense`, { ...payload, userId });
+    alert(res.data.message || "Expense is create");
+  } catch (error) {
+    alert(error?.response?.data?.message || "Error creating expense");
+  }
+}
+
+async function getAllExpense() {
+  try {
+    const userId = localStorage.getItem("userId");
+    const expenses = await axios.get(`${url}/expense/${userId}`);
+    return expenses;
+  } catch (error) {
+    alert(
+      error?.response?.data?.message || "Error getting All Expense By User!",
+    );
+  }
+}
+
+const displayAllExpense = async () => {
+  const ul = document.querySelector("ul");
+  const expenses = await getAllExpense();
+  console.log(expenses.data?.data);
+  expenses?.data?.data?.forEach((expense) => {
+    console.log(expense);
+    const li = document.createElement("li");
+    li.textContent = `${expense.amount} - ${expense.desc} - ${expense.category}`;
+    li.className = "";
+
+    const dbtn = document.createElement("button");
+    dbtn.textContent = "Delete Expense";
+    dbtn.className = "btn";
+    dbtn.addEventListener('click',() => {
+      deleteExpense(expense.id);
+    });
+    li.appendChild(dbtn);
+
+    ul.appendChild(li);
+  });
+};
+
+const deleteExpense = async (id) => {
+  try {
+    await axios.delete(`${url}/expense/${id}`);
+    alert(`expense id ${id} is deleted!`);
+  } catch (error) {
+    alert(error?.data?.data?.message || "Error deleting Expense!");
+  }
+};
