@@ -98,3 +98,19 @@ const deleteExpense = async (id) => {
     alert(error?.response?.data?.message || "Error deleting Expense!");
   }
 };
+
+const cashfree = Cashfree({
+  mode: "sandbox",
+});
+document.getElementById("renderBtn").addEventListener("click", async () => {
+  try {
+    const response = await axios.post(`${url}/payment`);
+    let checkoutOptions = {
+      paymentSessionId: response?.data?.data?.paymentId,
+      redirectTarget: "_self",
+    };
+    cashfree.checkout(checkoutOptions);
+  } catch (error) {
+    alert(error.response?.data?.message || 'Error Creating payment')
+  }
+});

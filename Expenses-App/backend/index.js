@@ -2,20 +2,21 @@ const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
 const db = require("./utils/db-connection");
-const signupRouter = require('./routes/signup-routers');
-const loginRouter = require('./routes/login-router');
-const expenseRouter = require('./routes/expense-router');
-require('./models')
+const signupRouter = require("./routes/signup-routers");
+const loginRouter = require("./routes/login-router");
+const expenseRouter = require("./routes/expense-router");
+const paymentRouter = require("./routes/payment-router");
+require("./models");
 
 const app = express();
-app.use(express.json())
+app.use(express.json());
 app.use(cors());
 app.use(morgan());
 
-
-app.use('/api/sign-up', signupRouter)
-app.use('/api/login', loginRouter)
-app.use('/api/expense', expenseRouter)
+app.use("/api/sign-up", signupRouter);
+app.use("/api/login", loginRouter);
+app.use("/api/expense", expenseRouter);
+app.use("/api/payment", paymentRouter);
 
 db.sync({ force: false })
   .then(() => {
