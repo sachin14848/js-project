@@ -2,6 +2,7 @@ const { sendErrorResponse, sendSuccessResponse } = require("../utils/response");
 const db = require("../utils/db-connection");
 const UserModel = require("../models/user-model");
 const { comparePassword, getHash } = require("../utils/bcrypt");
+const { generateToken } = require("../utils/jwt-token");
 
 const createUser = async (req, res) => {
   try {
@@ -23,10 +24,7 @@ const createUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const data = req.body;
-    const user = await UserModel.findOne(
-    
-      { where: { email: data.email } },
-    );
+    const user = await UserModel.findOne({ where: { email: data.email } });
     console.log(user);
     if (!user) {
       return sendErrorResponse(res, { message: "User not found" }, 404);
@@ -39,7 +37,8 @@ const loginUser = async (req, res) => {
         400,
       );
     }
-    sendSuccessResponse(res, {id: user.id}, "Login success");
+    const token = generateToken({ userId: user.id, name: user.name });
+    sendSuccessResponse(res, { token }, "Login success");
   } catch (error) {
     return sendErrorResponse(res, error, 500);
   }

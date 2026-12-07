@@ -4,7 +4,8 @@ const UserModel = require("../models/user-model");
 
 const createExpense = async (req, res) => {
   try {
-    const { userId, amount, desc, category } = req.body;
+    const userId = req.user.id;
+    const { amount, desc, category } = req.body;
     const user = await UserModel.findByPk(userId);
     if (!user) {
       return sendErrorResponse(res, { message: "User not found!" }, 404);
@@ -25,8 +26,7 @@ const createExpense = async (req, res) => {
 
 const getAllExpenseByUserId = async (req, res) => {
   try {
-    const userId = req.params.userId;
-    console.log("user id", userId)
+    const userId = req.user.id;
     const expenses = await ExpenseModel.findAll({ where: { UserId: Number(userId) } });
     return sendSuccessResponse(res, expenses);
   } catch (error) {

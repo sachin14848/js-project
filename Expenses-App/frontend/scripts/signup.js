@@ -24,8 +24,7 @@ async function handleLogin(event) {
     const res = await axios.post(`${url}/login`, data);
     alert(res.data.message || "Login Success");
     event.target.reset();
-    localStorage.setItem("userId", res.data.data.id);
-    localStorage.setItem("login", "true");
+    localStorage.setItem("token", res.data.data.token);
     window.location.pathname = "/Expenses-App/frontend/index.html";
   } catch (err) {
     alert(err?.response.data.message || "Error Login");
@@ -37,13 +36,15 @@ async function handleExpenseCreation(event) {
   const formData = new FormData(event.target);
   const payload = Object.fromEntries(formData);
   try {
-    const userId = localStorage.getItem("userId");
-    if (!userId) {
+    const token = localStorage.getItem("token");
+    if (!token) {
       alert("You are not loggedIn. try to login first.");
       window.location.pathname = "/Expenses-App/frontend/login/index.html";
       return;
     }
-    const res = await axios.post(`${url}/expense`, { ...payload, userId });
+    const res = await axios.post(`${url}/expense`, payload, {
+      headers: { Authorization: token },
+    });
     alert(res.data.message || "Expense is create");
   } catch (error) {
     alert(error?.response?.data?.message || "Error creating expense");
@@ -52,8 +53,10 @@ async function handleExpenseCreation(event) {
 
 async function getAllExpense() {
   try {
-    const userId = localStorage.getItem("userId");
-    const expenses = await axios.get(`${url}/expense/${userId}`);
+    const token = localStorage.getItem("token");
+    const expenses = await axios.get(`${url}/expense`, {
+      headers: { Authorization: token },
+    });
     return expenses;
   } catch (error) {
     alert(
@@ -75,7 +78,7 @@ const displayAllExpense = async () => {
     const dbtn = document.createElement("button");
     dbtn.textContent = "Delete Expense";
     dbtn.className = "btn";
-    dbtn.addEventListener('click',() => {
+    dbtn.addEventListener("click", () => {
       deleteExpense(expense.id);
     });
     li.appendChild(dbtn);
@@ -86,9 +89,12 @@ const displayAllExpense = async () => {
 
 const deleteExpense = async (id) => {
   try {
-    await axios.delete(`${url}/expense/${id}`);
+    const token = localStorage.getItem("token");
+    await axios.delete(`${url}/expense/${id}`, {
+      headers: { Authorization: token },
+    });
     alert(`expense id ${id} is deleted!`);
   } catch (error) {
-    alert(error?.data?.data?.message || "Error deleting Expense!");
+    alert(error?.response?.data?.message || "Error deleting Expense!");
   }
 };
