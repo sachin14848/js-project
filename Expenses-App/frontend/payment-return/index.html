@@ -1,11 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-</head>
-<body>
-    payment return url
-</body>
+  </head>
+  <body>
+    <div class="container">
+      <div class="text-center">
+        <h1>Payment Status : <span id="status"></span></h1>
+      </div>
+    </div>
+  </body>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get("orderid");
+        const res = await axios.get(
+          `http://localhost:4000/api/payment/${orderId}/verify`,
+        );
+        const status = document.getElementById("status");
+        status.textContent = res.data.data.status || "Unknown";
+        status.style =
+          (res.data.data.status || '').toLowerCase() === "success" ? "color: green" : "color: red";
+      } catch (error) {
+        console.error(error);
+      }
+    });
+  </script>
 </html>
