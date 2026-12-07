@@ -114,3 +114,15 @@ document.getElementById("renderBtn").addEventListener("click", async () => {
     alert(error.response?.data?.message || 'Error Creating payment')
   }
 });
+
+const showLeaderboard = async ()=> {
+  try {
+    const token = localStorage.getItem("token");
+    await axios.delete(`${url}/expense/leaderBoard`, {
+      headers: { Authorization: token },
+    });
+    alert(`expense id ${id} is deleted!`);
+  } catch (error) {
+    alert(error?.response?.data?.message || "Error deleting Expense!");
+  }
+}
