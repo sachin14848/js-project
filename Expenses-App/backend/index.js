@@ -6,6 +6,7 @@ const signupRouter = require("./routes/signup-routers");
 const loginRouter = require("./routes/login-router");
 const expenseRouter = require("./routes/expense-router");
 const paymentRouter = require("./routes/payment-router");
+const userRouter = require("./routes/user-router");
 require("./models");
 
 const app = express();
@@ -17,8 +18,10 @@ app.use("/api/sign-up", signupRouter);
 app.use("/api/login", loginRouter);
 app.use("/api/expense", expenseRouter);
 app.use("/api/payment", paymentRouter);
+// app.use("/api", (req, res, next) => next());
+app.use("/api/user", userRouter);
 
-db.sync({ force: false, })
+db.sync({ force: false })
   .then(() => {
     app.listen(4000, () => {
       console.log("Server is running on http://localhost:4000");

@@ -72,12 +72,15 @@
         </div>
         <ul></ul>
       </div>
+      <div class="d-none" id="show">
+        <div class="">You are a premium user now</div>
+        <div class=""><button>Show Leaderboard</button></div>
+      </div>
       <div class="row">
         <p>Click below to open the checkout page in current tab</p>
         <button id="renderBtn">Proceed to Pay</button>
       </div>
     </div>
-
 
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
@@ -88,8 +91,21 @@
     <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
     <script src="./scripts/signup.js"></script>
     <script>
-      document.addEventListener("DOMContentLoaded", () => {
+      document.addEventListener("DOMContentLoaded", async () => {
         displayAllExpense();
+        try {
+          const token = localStorage.getItem("token");
+          const isPremium = await axios.get(
+            "http://localhost:4000/api/user/isPremiumFeature",
+            { headers: { Authorization: token } },
+          );
+          if(isPremium.data.data.isPremiumFeature){
+            const show = document.getElementById('show');
+            show.className = 'd-flex'
+          }
+        } catch (error) {
+          console.log("Error getting ", error?.response?.data?.data.message);
+        }
       });
     </script>
   </body>

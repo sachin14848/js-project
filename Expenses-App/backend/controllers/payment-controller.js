@@ -11,7 +11,7 @@ const createPayment = async (req, res) => {
       customerPhone: "9999999999",
     };
     const paymentId = await createOrder(pay);
-    await PaymentModel.create({ ...pay, amount: pay.orderAmount, paymentId, userId: 1, status: "Pending" });
+    await PaymentModel.create({ ...pay, amount: pay.orderAmount, paymentId, UserId: 1, status: "Pending" });
     return sendSuccessResponse(res, { paymentId });
   } catch (err) {
     return sendErrorResponse(res, { message: err.message });
