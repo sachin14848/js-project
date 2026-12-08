@@ -7,7 +7,9 @@ const createExpense = async (req, res) => {
   try {
     const userId = req.user.id;
     const { amount, desc, category } = req.body;
-    const user = await UserModel.findByPk(userId);
+    const user = await UserModel.findByPk(userId, {
+      attributes: ["id", "totalExpenses"],
+    });
     if (!user) {
       return sendErrorResponse(res, { message: "User not found!" }, 404);
     }
@@ -18,6 +20,8 @@ const createExpense = async (req, res) => {
       UserId: userId,
       category,
     });
+    const totalExpenses = user.totalExpenses + amount;
+    UserModel.update({ totalExpenses }, { where: { id: user.id } });
     return sendSuccessResponse(
       res,
       { id: expanse.id },
@@ -46,6 +50,15 @@ const getAllExpenseByUserId = async (req, res) => {
 const deleteExpenseById = async (req, res) => {
   try {
     const id = req.params.id;
+    const userParma = req.user;
+    const expense = await ExpenseModel.findByPk(id, {
+      attributes: ['amount']
+    });
+    const newExpense = userParma.totalExpenses - expense.amount;
+    await UserModel.update(
+      { totalExpenses: newExpense },
+      { where: { id: userParma.id } },
+    );
     await ExpenseModel.destroy({ where: { id: Number(id) } });
     return sendSuccessResponse(res, {}, "Expense Deleted!");
   } catch (error) {
@@ -56,32 +69,18 @@ const deleteExpenseById = async (req, res) => {
 const getLeaderBoard = async (req, res) => {
   try {
     const users = await UserModel.findAll({
-      attributes: [
-        "id",
-        "name",
-        [
-          Sequelize.fn(
-            "COALESCE",
-            Sequelize.fn("SUM", Sequelize.col("expenses.amount")),
-            0,
-          ),
-          "total_amount",
-        ],
-      ],
-      include: [
-        {
-          model: ExpenseModel,
-          as: "expenses",
-          attributes: [],
-          required: false,
-        },
-      ],
-      group: ["UserModel.id", "UserModel.name"],
-      order: [[Sequelize.literal("total_amount"), "DESC"]],
+      attributes: ["id", "name", "totalExpenses"],
+      order: [[Sequelize.literal("totalExpenses"), "DESC"]],
+      logging: console.log,
     });
-    return sendSuccessResponse(res, users, "Expense Deleted!");
+
+    return sendSuccessResponse(res, users, "Leaderboard fetched successfully!");
   } catch (error) {
-    sendErrorResponse(res, { message: error.message || "Error" });
+    console.error("Leaderboard error:", error);
+
+    return sendErrorResponse(res, {
+      message: error.message || "Error",
+    });
   }
 };
 

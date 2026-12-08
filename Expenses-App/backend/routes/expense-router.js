@@ -13,6 +13,6 @@ router.use(authentication);
 router.post("/", createExpense);
 router.get("/", getAllExpenseByUserId);
 router.delete("/:id", deleteExpenseById);
-router.delete("/leaderBoard", getLeaderBoard);
+router.get("/leaderBoard", getLeaderBoard);
 
 module.exports = router;

@@ -118,11 +118,19 @@ document.getElementById("renderBtn").addEventListener("click", async () => {
 const showLeaderboard = async ()=> {
   try {
     const token = localStorage.getItem("token");
-    await axios.delete(`${url}/expense/leaderBoard`, {
+    const response = await axios.get(`${url}/expense/leaderBoard`, {
       headers: { Authorization: token },
     });
-    alert(`expense id ${id} is deleted!`);
+    const leaderboard = document.getElementById('leaderboard');
+    const data = response.data.data;
+    data.forEach((user)=> {
+      const li = document.createElement('li');
+      li.textContent = `${user.id} - ${user.name} - ${user.totalExpenses} `;
+      leaderboard.appendChild(li);
+    })
+
   } catch (error) {
+    console.log(error)
     alert(error?.response?.data?.message || "Error deleting Expense!");
   }
 }

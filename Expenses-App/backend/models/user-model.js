@@ -20,6 +20,10 @@ const User = db.define("User", {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  totalExpenses: {
+    type: DataTypes.DOUBLE,
+    defaultValue: 0
+  },
 });
 
 module.exports = User;

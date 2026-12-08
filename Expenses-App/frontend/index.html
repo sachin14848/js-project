@@ -3,108 +3,240 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>ExpenseFlow | Dashboard</title>
+
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
-      integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
-      crossorigin="anonymous"
     />
-    <title>Document</title>
+
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link href="./style.css" rel="stylesheet" />
   </head>
+
   <body>
-    <div class="container">
-      <div class="row">
-        <div class="my-5">
-          <h1 class="text-center font-extra text-lg">
-            Welcome to home page of expanse app.
-          </h1>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="container d-flex justify-content-between align-items-center">
+        <div class="brand">
+          <i class="fa-solid fa-wallet"></i>
+          ExpenseFlow
         </div>
-        <div
-          class="py-5 d-flex justify-content-center flex-wrap gap-5"
-          style="background-color: rgb(222, 237, 241)"
-        >
-          <h3 class="text-center w-100">Create Expense</h3>
-          <div class="w-25">
-            <form onsubmit="handleExpenseCreation(event)">
-              <div class="form-group">
-                <label for="amount">Amount</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  id="amount"
-                  name="amount"
-                  aria-describedby="amountHelp"
-                  placeholder="Enter Amount"
-                />
+
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-muted small d-none d-sm-inline">
+            Personal Dashboard
+          </span>
+          <i class="fa-solid fa-circle-user fs-3 text-secondary"></i>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container dashboard">
+      <!-- Welcome -->
+      <section class="welcome-card">
+        <i class="fa-solid fa-chart-pie welcome-icon"></i>
+
+        <h1>Welcome to your dashboard 👋</h1>
+
+        <p>
+          Manage your expenses, track your spending and stay financially
+          organized.
+        </p>
+      </section>
+
+      <div class="row g-4">
+        <!-- Create Expense -->
+        <div class="col-lg-7">
+          <div class="dashboard-card">
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <div
+                class="premium-icon mb-0"
+                style="background: #eeedff; color: #635bff"
+              >
+                <i class="fa-solid fa-plus"></i>
               </div>
-              <div class="form-group mt-3">
-                <label for="descInputPassword1">Description</label>
+
+              <div>
+                <h2 class="section-title mb-1">Create Expense</h2>
+                <p class="section-subtitle mb-0">
+                  Add a new transaction to your account.
+                </p>
+              </div>
+            </div>
+
+            <form onsubmit="handleExpenseCreation(event)">
+              <div class="mb-3">
+                <label for="amount" class="form-label"> Amount </label>
+
+                <div class="input-group">
+                  <span class="input-group-text bg-light">₹</span>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="amount"
+                    name="amount"
+                    placeholder="Enter amount"
+                    min="0.01"
+                    step="0.01"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="descInputPassword1" class="form-label">
+                  Description
+                </label>
+
                 <input
                   type="text"
                   name="desc"
                   class="form-control"
                   id="descInputPassword1"
-                  placeholder="Description"
+                  placeholder="e.g. Grocery shopping"
+                  required
                 />
               </div>
 
-              <div class="form-group mt-3">
-                <label for="category">Category</label>
+              <div class="mb-4">
+                <label for="category" class="form-label"> Category </label>
+
                 <select
                   id="category"
                   name="category"
-                  class="custom-select w-100 custom-select-lg"
+                  class="form-select"
+                  required
                 >
-                  <option value="fuel">Fuel</option>
-                  <option value="food">Food</option>
-                  <option value="salary">Salary</option>
-                  <option value="gross">gross</option>
+                  <option value="fuel">⛽ Fuel</option>
+                  <option value="food">🍔 Food</option>
+                  <option value="salary">💰 Salary</option>
+                  <option value="gross">📦 Gross</option>
                 </select>
               </div>
 
-              <div class="d-flex justify-content-center">
-                <button type="submit" class="btn w-50 btn-primary mt-3">
-                  Submit
-                </button>
-              </div>
+              <button type="submit" class="btn btn-primary-custom w-100">
+                <i class="fa-solid fa-plus me-2"></i>
+                Add Expense
+              </button>
             </form>
           </div>
         </div>
-        <ul></ul>
-      </div>
-      <div class="d-none" id="show">
-        <div class="">You are a premium user now</div>
-        <div class=""><button onclick="showLeaderboard()">Show Leaderboard</button></div>
-      </div>
-      <div class="row">
-        <p>Click below to open the checkout page in current tab</p>
-        <button id="renderBtn">Proceed to Pay</button>
-      </div>
-    </div>
 
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-      crossorigin="anonymous"
-    ></script>
+        <!-- Premium -->
+        <div class="col-lg-5">
+          <div class="premium-card">
+            <div class="premium-icon">
+              <i class="fa-solid fa-crown"></i>
+            </div>
+
+            <div class="mb-3">
+              <span class="premium-badge"> PREMIUM MEMBERSHIP </span>
+            </div>
+
+            <h3>Unlock Premium Features</h3>
+
+            <p>
+              Get access to exclusive features and take complete control of your
+              expense management.
+            </p>
+
+            <div id="show" class="flex-column gap-3 mt-4">
+              <span class="premium-badge">
+                <i class="fa-solid fa-check me-1"></i>
+                You are a premium user
+              </span>
+
+              <button onclick="showLeaderboard()" class="btn btn-premium w-100">
+                <i class="fa-solid fa-ranking-star me-2"></i>
+                Show Leaderboard
+              </button>
+            </div>
+
+            <div class="mt-4">
+              <small class="text-white-50">
+                <i class="fa-solid fa-shield-halved me-2"></i>
+                Secure and reliable expense tracking
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div class="dashboard-card mt-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="section-title">
+              <i class="fa-solid fa-trophy text-warning me-2"></i>
+              Leaderboard
+            </h2>
+
+            <p class="section-subtitle mb-0">
+              Check your ranking and compare your progress.
+            </p>
+          </div>
+        </div>
+
+        <ul id="leaderboard" class="leaderboard-list"></ul>
+      </div>
+
+      <!-- Payment -->
+      <div class="payment-section">
+        <div>
+          <h5>
+            <i class="fa-solid fa-bolt text-primary me-2"></i>
+            Upgrade your experience
+          </h5>
+
+          <p>Proceed to checkout to access premium services.</p>
+        </div>
+
+        <button id="renderBtn" class="btn btn-primary-custom">
+          Proceed to Pay
+          <i class="fa-solid fa-arrow-right ms-2"></i>
+        </button>
+      </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
     <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+
     <script src="./scripts/signup.js"></script>
+
     <script>
       document.addEventListener("DOMContentLoaded", async () => {
         displayAllExpense();
+
         try {
           const token = localStorage.getItem("token");
+
           const isPremium = await axios.get(
             "http://localhost:4000/api/user/isPremiumFeature",
-            { headers: { Authorization: token } },
+            {
+              headers: {
+                Authorization: token,
+              },
+            },
           );
-          if(isPremium.data.data.isPremiumFeature){
-            const show = document.getElementById('show');
-            show.className = 'd-flex'
+
+          if (isPremium.data.data.isPremiumFeature) {
+            const show = document.getElementById("show");
+            show.style.display = "flex";
           }
         } catch (error) {
-          console.log("Error getting ", error?.response?.data?.data.message);
+          console.error(
+            "Error getting premium status:",
+            error?.response?.data?.message || error.message,
+          );
         }
       });
     </script>

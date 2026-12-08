@@ -21,7 +21,7 @@ app.use("/api/payment", paymentRouter);
 // app.use("/api", (req, res, next) => next());
 app.use("/api/user", userRouter);
 
-db.sync({ force: false })
+db.sync({ force: false, alter: true })
   .then(() => {
     app.listen(4000, () => {
       console.log("Server is running on http://localhost:4000");
