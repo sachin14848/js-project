@@ -111,26 +111,58 @@ document.getElementById("renderBtn").addEventListener("click", async () => {
     };
     cashfree.checkout(checkoutOptions);
   } catch (error) {
-    alert(error.response?.data?.message || 'Error Creating payment')
+    alert(error.response?.data?.message || "Error Creating payment");
   }
 });
 
-const showLeaderboard = async ()=> {
+const showLeaderboard = async () => {
   try {
     const token = localStorage.getItem("token");
     const response = await axios.get(`${url}/expense/leaderBoard`, {
       headers: { Authorization: token },
     });
-    const leaderboard = document.getElementById('leaderboard');
+    const leaderboard = document.getElementById("leaderboard");
     const data = response.data.data;
-    data.forEach((user)=> {
-      const li = document.createElement('li');
+    data.forEach((user) => {
+      const li = document.createElement("li");
       li.textContent = `${user.id} - ${user.name} - ${user.totalExpenses} `;
       leaderboard.appendChild(li);
-    })
-
+    });
   } catch (error) {
-    console.log(error)
+    console.log(error);
     alert(error?.response?.data?.message || "Error deleting Expense!");
+  }
+};
+
+async function askCategoryByAI() {
+  try {
+    const desc = document.getElementById("descInputPassword1").value.trim();
+
+    if (!desc) return;
+
+    const token = localStorage.getItem("token");
+
+    const response = await axios.post(
+      "http://localhost:4000/api/ask",
+      {
+        desc
+      },
+      {
+        headers: {
+          Authorization: token,
+        },
+      },
+    );
+
+    const category = response.data.data.category;
+
+    document.getElementById("category").value = category;
+
+    console.log("AI Suggested Category:", category);
+  } catch (error) {
+    console.error(
+      "AI Category Error:",
+      error.response?.data?.message || error.message,
+    );
   }
 }
