@@ -145,7 +145,7 @@ async function askCategoryByAI() {
     const response = await axios.post(
       "http://localhost:4000/api/ask",
       {
-        desc
+        desc,
       },
       {
         headers: {
@@ -166,3 +166,20 @@ async function askCategoryByAI() {
     );
   }
 }
+
+async function forgetPassword(event) {
+  event.preventDefault();
+  try {
+    const email = event.target.email.value;
+    const response = await axios.post("http://localhost:4000/api/password/forgotpassword", {
+      email,
+    });
+    alert(response.data.message || "Email Sended!");
+  } catch (error) {
+    console.error(
+      "AI Category Error:",
+      error.response?.data?.message || error.message,
+    );
+    alert(error.response?.data?.message || error.message);
+  }
+};

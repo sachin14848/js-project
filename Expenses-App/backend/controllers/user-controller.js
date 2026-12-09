@@ -4,6 +4,7 @@ const UserModel = require("../models/user-model");
 const PaymentModel = require("../models/payment-model");
 const { comparePassword, getHash } = require("../utils/bcrypt");
 const { generateToken } = require("../utils/jwt-token");
+const { sendEmail } = require("../services/mail-sender-service");
 
 const createUser = async (req, res) => {
   try {
@@ -70,8 +71,26 @@ const isPremiumFeature = async (req, res) => {
   }
 };
 
+const forgetPassword = async (req, res) => {
+  try {
+    const email = req.body.email;
+    const user = await UserModel.findOne({ where: { email: email } });
+    if (!user) {
+      return sendErrorResponse(res, { message: "User not found!" }, 404);
+    }
+    const subject = "Reset Your password";
+    const content =
+      "<h1>Reset your new password for the change commit message</h1>";
+    const message = await sendEmail(user.email, subject, content);
+    return sendSuccessResponse(res, {}, message);
+  } catch (error) {
+    return sendErrorResponse(res, { message: error.message });
+  }
+};
+
 module.exports = {
   createUser,
   loginUser,
   isPremiumFeature,
+  forgetPassword,
 };

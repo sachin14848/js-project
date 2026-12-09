@@ -8,6 +8,7 @@ const expenseRouter = require("./routes/expense-router");
 const paymentRouter = require("./routes/payment-router");
 const aiRouter = require("./routes/ai-router");
 const userRouter = require("./routes/user-router");
+const forgetRouter = require('./routes/forget-router');
 require("./models");
 
 const app = express();
@@ -22,6 +23,7 @@ app.use("/api/payment", paymentRouter);
 // app.use("/api", (req, res, next) => next());
 app.use("/api/user", userRouter);
 app.use("/api/ask", aiRouter);
+app.use("/api/password", forgetRouter);
 
 db.sync({ force: false, alter: false })
   .then(() => {
