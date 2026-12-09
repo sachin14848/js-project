@@ -8,15 +8,21 @@ const createExpense = async (req, res) => {
   try {
     const user = req.user;
     const { amount, desc, category } = req.body;
-    const expanse = await ExpenseModel.create({
-      amount,
-      desc,
-      amount,
-      UserId: userId,
-      category,
-    }, {transaction});
+    const expanse = await ExpenseModel.create(
+      {
+        amount,
+        desc,
+        amount,
+        UserId: userId,
+        category,
+      },
+      { transaction },
+    );
     const totalExpenses = user.totalExpenses + amount;
-    UserModel.update({ totalExpenses }, { where: { id: user.id }, transaction });
+    UserModel.update(
+      { totalExpenses },
+      { where: { id: user.id }, transaction },
+    );
     transaction.commit();
     return sendSuccessResponse(
       res,
@@ -50,7 +56,7 @@ const deleteExpenseById = async (req, res) => {
     const id = req.params.id;
     const userParma = req.user;
     const expense = await ExpenseModel.findByPk(id, {
-      attributes: ['amount']
+      attributes: ["amount"],
     });
     const newExpense = userParma.totalExpenses - expense.amount;
     await UserModel.update(

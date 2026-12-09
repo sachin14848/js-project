@@ -1,7 +1,7 @@
 
 const Sib = require("sib-api-v3-sdk");
 
-const sendEmail = async (email, subject, content) => {
+const sendEmail = async (email, subject, content, params = {}) => {
   try {
     const defaultClient = Sib.ApiClient.instance;
 
