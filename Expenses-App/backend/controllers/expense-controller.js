@@ -4,24 +4,20 @@ const ExpenseModel = require("../models/expense-model");
 const UserModel = require("../models/user-model");
 
 const createExpense = async (req, res) => {
+  const transaction = await Sequelize.transaction();
   try {
-    const userId = req.user.id;
+    const user = req.user;
     const { amount, desc, category } = req.body;
-    const user = await UserModel.findByPk(userId, {
-      attributes: ["id", "totalExpenses"],
-    });
-    if (!user) {
-      return sendErrorResponse(res, { message: "User not found!" }, 404);
-    }
     const expanse = await ExpenseModel.create({
       amount,
       desc,
       amount,
       UserId: userId,
       category,
-    });
+    }, {transaction});
     const totalExpenses = user.totalExpenses + amount;
-    UserModel.update({ totalExpenses }, { where: { id: user.id } });
+    UserModel.update({ totalExpenses }, { where: { id: user.id }, transaction });
+    transaction.commit();
     return sendSuccessResponse(
       res,
       { id: expanse.id },
@@ -29,6 +25,7 @@ const createExpense = async (req, res) => {
       201,
     );
   } catch (error) {
+    transaction.rollback();
     return sendErrorResponse(res, {
       message: error.message || "Error Create Expense!",
     });
@@ -48,6 +45,7 @@ const getAllExpenseByUserId = async (req, res) => {
 };
 
 const deleteExpenseById = async (req, res) => {
+  const transaction = await Sequelize.transaction();
   try {
     const id = req.params.id;
     const userParma = req.user;
@@ -57,12 +55,14 @@ const deleteExpenseById = async (req, res) => {
     const newExpense = userParma.totalExpenses - expense.amount;
     await UserModel.update(
       { totalExpenses: newExpense },
-      { where: { id: userParma.id } },
+      { where: { id: userParma.id }, transaction },
     );
-    await ExpenseModel.destroy({ where: { id: Number(id) } });
+    await ExpenseModel.destroy({ where: { id: Number(id) }, transaction });
+    transaction.commit();
     return sendSuccessResponse(res, {}, "Expense Deleted!");
   } catch (error) {
-    sendErrorResponse(res, { message: error.message || "Error" });
+    transaction.rollback();
+    return sendErrorResponse(res, { message: error.message || "Error" });
   }
 };
 
