@@ -134,6 +134,118 @@ const showLeaderboard = async () => {
   }
 };
 
+const showLeaderboard2 = async () => {
+  try {
+    const token = localStorage.getItem("token");
+    const response = await axios.get(`${url}/expense/leaderBoard`, {
+      headers: { Authorization: token },
+    });
+
+    const data = response.data.data;
+    const leaderboard = document.getElementById("leaderboard2");
+
+    leaderboard.innerHTML = "";
+
+    // Calculate totals
+    const totalUsers = data.length;
+
+    const combinedExpenses = data.reduce(
+      (total, user) => total + Number(user.totalExpenses || 0),
+      0,
+    );
+
+    const averageExpenses = totalUsers > 0 ? combinedExpenses / totalUsers : 0;
+
+    // Update summary cards
+    document.getElementById("totalUsers").textContent = totalUsers;
+
+    document.getElementById("combinedExpenses").textContent =
+      `₹${combinedExpenses.toLocaleString("en-IN")}`;
+
+    document.getElementById("averageExpenses").textContent =
+      `₹${averageExpenses.toLocaleString("en-IN", {
+        maximumFractionDigits: 2,
+      })}`;
+
+    // Render table
+    data.forEach((user, index) => {
+      const amount = Number(user.totalExpenses || 0);
+
+      const percentage =
+        combinedExpenses > 0
+          ? ((amount / combinedExpenses) * 100).toFixed(2)
+          : 0;
+
+      const tr = document.createElement("tr");
+
+      const rank =
+        index === 0
+          ? "🥇"
+          : index === 1
+            ? "🥈"
+            : index === 2
+              ? "🥉"
+              : index + 1;
+
+      tr.innerHTML = `
+        <td class="fw-bold">${rank}</td>
+        <td>${escapeHTML(user.name)}</td>
+        <td class="fw-semibold">
+          ₹${amount.toLocaleString("en-IN")}
+        </td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="progress flex-grow-1" style="height: 7px;">
+              <div
+                class="progress-bar bg-success"
+                style="width: ${percentage}%"
+              ></div>
+            </div>
+            <small>${percentage}%</small>
+          </div>
+        </td>
+      `;
+
+      leaderboard.appendChild(tr);
+    });
+
+    if (totalUsers === 0) {
+      leaderboard.innerHTML = `
+        <tr>
+          <td colspan="4" class="text-center text-muted">
+            No leaderboard data found.
+          </td>
+        </tr>
+      `;
+    }
+  } catch (error) {
+    console.error("Leaderboard error:", error);
+
+    document.getElementById("leaderboard").innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center text-danger">
+          Failed to load leaderboard.
+        </td>
+      </tr>
+    `;
+  }
+};
+
+// Prevent user names from injecting HTML
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      })[char],
+  );
+}
+
 async function askCategoryByAI() {
   try {
     const desc = document.getElementById("descInputPassword1").value.trim();
@@ -171,9 +283,12 @@ async function forgetPassword(event) {
   event.preventDefault();
   try {
     const email = event.target.email.value;
-    const response = await axios.post("http://localhost:4000/api/password/forgotpassword", {
-      email,
-    });
+    const response = await axios.post(
+      "http://localhost:4000/api/password/forgotpassword",
+      {
+        email,
+      },
+    );
     alert(response.data.message || "Email Sended!");
   } catch (error) {
     console.error(
@@ -182,4 +297,4 @@ async function forgetPassword(event) {
     );
     alert(error.response?.data?.message || error.message);
   }
-};
+}
