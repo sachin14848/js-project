@@ -186,11 +186,31 @@
           </div>
 
           <!-- Right: Pagination -->
-          <div id="paginationContainer" class="d-flex align-items-center gap-2">
-            <span id="paginationInfo" class="text-muted small">
+          <div
+            id="paginationContainer"
+            class="d-flex align-items-center gap-2 flex-wrap"
+          >
+            <!-- Rows per page -->
+            <select
+              id="limitSelect"
+              class="form-select form-select-sm"
+              style="width: 75px"
+              onchange="changeLimit(this.value)"
+            >
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+
+            <span class="text-muted small">per page</span>
+
+            <!-- Page information -->
+            <span id="paginationInfo" class="text-muted small ms-2">
               Page 1 of 1
             </span>
 
+            <!-- Previous -->
             <button
               id="prevBtn"
               class="btn btn-outline-primary btn-sm"
@@ -200,6 +220,7 @@
               <i class="fa-solid fa-chevron-left"></i>
             </button>
 
+            <!-- Next -->
             <button
               id="nextBtn"
               class="btn btn-outline-primary btn-sm"

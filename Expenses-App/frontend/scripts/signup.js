@@ -71,10 +71,10 @@ async function getAllExpense(page = 1, limit = 2) {
   }
 }
 
-const displayAllExpense = async (nextPage) => {
+const displayAllExpense = async (nextPage, limit) => {
   const ul = document.querySelector("ul");
    ul.replaceChildren();
-  const expenses = await getAllExpense(nextPage);
+  const expenses = await getAllExpense(nextPage, limit);
   expenses?.data?.data?.data?.forEach((expense) => {
     console.log(expense);
     const li = document.createElement("li");
@@ -92,6 +92,14 @@ const displayAllExpense = async (nextPage) => {
   });
   const pagination = expenses?.data?.data?.pagination;
   setPagination(pagination);
+};
+
+const changeLimit = (value) => {
+  const limit = Number(value);
+
+  localStorage.setItem("limit", limit);
+
+  displayAllExpense(1, limit);
 };
 
 const displayPaginationData = () => {
