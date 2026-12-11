@@ -16,6 +16,9 @@ const Expense = db.define("Expense", {
     type: DataTypes.STRING(500),
     allowNull: false,
   },
+  note: {
+    type: DataTypes.STRING(500),
+  },
   category: {
     type: DataTypes.STRING,
     allowNull: false,

@@ -9,7 +9,7 @@ const paymentRouter = require("./routes/payment-router");
 const aiRouter = require("./routes/ai-router");
 const userRouter = require("./routes/user-router");
 const forgetRouter = require('./routes/forget-router');
-require("./models");
+require("./models/index-1");
 
 const app = express();
 app.use(express.json());

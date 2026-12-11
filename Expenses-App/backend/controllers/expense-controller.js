@@ -7,7 +7,7 @@ const createExpense = async (req, res) => {
   try {
     const result = await Sequelize.transaction(async (t) => {
       const user = req.user;
-      const { amount, desc, category } = req.body;
+      const { amount, desc, category, note } = req.body;
       const expanse = await ExpenseModel.create(
         {
           amount,
@@ -15,6 +15,7 @@ const createExpense = async (req, res) => {
           amount,
           UserId: user.id,
           category,
+          note
         },
         { transaction: t },
       );
