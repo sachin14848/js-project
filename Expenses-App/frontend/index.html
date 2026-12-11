@@ -170,7 +170,10 @@
 
       <!-- Leaderboard -->
       <div class="dashboard-card mt-4">
-        <div class="d-flex justify-content-between align-items-center">
+        <div
+          class="d-flex justify-content-between align-items-center flex-wrap gap-3"
+        >
+          <!-- Left: Heading -->
           <div>
             <h2 class="section-title">
               <i class="fa-solid fa-trophy text-warning me-2"></i>
@@ -180,6 +183,30 @@
             <p class="section-subtitle mb-0">
               Check your ranking and compare your progress.
             </p>
+          </div>
+
+          <!-- Right: Pagination -->
+          <div id="paginationContainer" class="d-flex align-items-center gap-2">
+            <span id="paginationInfo" class="text-muted small">
+              Page 1 of 1
+            </span>
+
+            <button
+              id="prevBtn"
+              class="btn btn-outline-primary btn-sm"
+              onclick="changePage(-1)"
+              disabled
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <button
+              id="nextBtn"
+              class="btn btn-outline-primary btn-sm"
+              onclick="changePage(1)"
+            >
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
           </div>
         </div>
 

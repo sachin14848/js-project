@@ -51,11 +51,17 @@ async function handleExpenseCreation(event) {
   }
 }
 
-async function getAllExpense() {
+async function getAllExpense(page = 1, limit = 2) {
   try {
     const token = localStorage.getItem("token");
     const expenses = await axios.get(`${url}/expense`, {
-      headers: { Authorization: token },
+      params: {
+        page,
+        limit,
+      },
+      headers: {
+        Authorization: token,
+      },
     });
     return expenses;
   } catch (error) {
@@ -65,11 +71,11 @@ async function getAllExpense() {
   }
 }
 
-const displayAllExpense = async () => {
+const displayAllExpense = async (nextPage) => {
   const ul = document.querySelector("ul");
-  const expenses = await getAllExpense();
-  console.log(expenses.data?.data);
-  expenses?.data?.data?.forEach((expense) => {
+   ul.replaceChildren();
+  const expenses = await getAllExpense(nextPage);
+  expenses?.data?.data?.data?.forEach((expense) => {
     console.log(expense);
     const li = document.createElement("li");
     li.textContent = `${expense.amount} - ${expense.desc} - ${expense.category}`;
@@ -82,10 +88,47 @@ const displayAllExpense = async () => {
       deleteExpense(expense.id);
     });
     li.appendChild(dbtn);
-
     ul.appendChild(li);
   });
+  const pagination = expenses?.data?.data?.pagination;
+  setPagination(pagination);
 };
+
+const displayPaginationData = () => {
+  const currentPage = Number(localStorage.getItem("currentPage")) || 1;
+  const totalPages = Number(localStorage.getItem("totalExpense")) || 1;
+  const hasMore = localStorage.getItem("hasMore") === "true";
+
+  document.getElementById("paginationInfo").textContent =
+    `Page ${currentPage} of ${totalPages}`;
+
+  document.getElementById("prevBtn").disabled = currentPage <= 1;
+  document.getElementById("nextBtn").disabled = !hasMore;
+};
+
+const setPagination = (pagination) => {
+  localStorage.setItem("nextPage", pagination.nextPage);
+  localStorage.setItem("hasMore", pagination.hasMore);
+  localStorage.setItem("totalExpense", pagination.totalPages);
+  localStorage.setItem("currentPage", pagination.currentPage);
+
+  displayPaginationData();
+};
+
+const changePage = (direction) => {
+  const currentPage = Number(localStorage.getItem("currentPage")) || 1;
+
+  const nextPage = currentPage + direction;
+
+  if (nextPage < 1) return;
+
+  const hasMore = localStorage.getItem("hasMore") === "true";
+
+  if (direction > 0 && !hasMore) return;
+
+  displayAllExpense(nextPage);
+};
+
 
 const deleteExpense = async (id) => {
   try {
