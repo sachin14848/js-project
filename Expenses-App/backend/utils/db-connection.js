@@ -4,9 +4,13 @@ const username = process.env.DATABASE_USERNAME;
 const password = process.env.DATABASE_PASSWORD;
 const host = process.env.DATABASE_HOST;
 const dialect = process.env.DATABASE_DIALECT;
+const port = process.env.DATABASE_PORT;
+const fs = require('fs')
+const path = require('path')
 
 const sequelize = new Sequelize(database, username, password, {
   host,
+  port,
   dialect,
   dialectOptions: {
     ssl: {
