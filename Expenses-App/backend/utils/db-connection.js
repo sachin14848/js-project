@@ -8,6 +8,12 @@ const dialect = process.env.DATABASE_DIALECT;
 const sequelize = new Sequelize(database, username, password, {
   host,
   dialect,
+  dialectOptions: {
+    ssl: {
+      ca: fs.readFileSync(path.join(__dirname, "../certs/global-bundle.pem")),
+      rejectUnauthorized: true,
+    },
+  },
 });
 
 (async () => {
